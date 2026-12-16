@@ -1,0 +1,58 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-12-16",
+  "wrestling": [
+    {
+      "id": "w1",
+      "title": "WWE RAW",
+      "cat": "WWE",
+      "soon": false,
+      "image": "",
+      "type": "hls",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    },
+    {
+      "id": "w2",
+      "title": "WWE John CENA classic",
+      "cat": "WWE",
+      "soon": false,
+      "image": "",
+      "type": "hls",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    },
+    {
+      "id": "w3",
+      "title": "AEW",
+      "cat": "AEW",
+      "soon": true,
+      "image": "",
+      "type": "hls",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    },
+    {
+      "id": "w4",
+      "title": "UFC Fight Night",
+      "cat": "UFC",
+      "soon": false,
+      "image": "",
+      "type: "hls",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    }
+  ],
+  "channels": [
+    {
+      "id": "c1",
+      "title": "قناة تايجر الأولى",
+      "tag": "بث مباشر • HD",
+      "type": "hls",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    },
+    {
+      "id": "c2",
+      "title": "قناة الرياضة المباشرة",
+      "tag": "رياضة • بث حي",
+      "type": "hls",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    }
+  ]
+}
