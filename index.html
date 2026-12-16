@@ -2,682 +2,722 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم TIGER TV</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TIGER TV — مشاهدة مباشرة</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
-      --bg: #080506;
-      --surface: #13090d;
-      --card: #1b0d13;
-      --card-hover: #241119;
-      --red: #dc0c18;
-      --red-bright: #ff1e2d;
-      --red-dark: #7d040b;
-      --rose: #ff6b74;
+      --bg: #070405;
+      --surface: #12080c;
+      --card: #190b11;
+      --card-hover: #240f18;
+      --red: #d90b18;
+      --red-bright: #ff1c2b;
+      --red-dark: #74030a;
+      --red-glow: rgba(255, 28, 43, 0.34);
+      --rose: #ff737c;
       --text: #fff7f8;
-      --muted: #b39aa0;
-      --line: rgba(255, 42, 60, 0.22);
-      --line-strong: rgba(255, 42, 60, 0.42);
+      --muted: #b79ca2;
+      --line: rgba(255, 36, 54, 0.16);
+      --line-strong: rgba(255, 36, 54, 0.42);
     }
 
     * {
       box-sizing: border-box;
       font-family: Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(circle at 50% -8%, rgba(220, 12, 24, 0.25), transparent 48%),
+        radial-gradient(circle at 50% -10%, rgba(255, 28, 43, 0.28), transparent 50%),
+        radial-gradient(circle at 85% 90%, rgba(116, 3, 10, 0.28), transparent 46%),
         var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding-bottom: 86px;
     }
 
-    .wrap {
-      max-width: 740px;
-      margin: 0 auto;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .head-row {
+    /* الشريط العلوي */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: rgba(13, 6, 9, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
     }
 
-    h1 {
-      margin: 0;
-      font-size: 19px;
-      color: var(--red-bright);
+    .left-tools {
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
-    h1 b {
+    .refresh-btn {
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 15px var(--red-glow);
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.97);
+    }
+
+    .refresh-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .icon-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: 11px;
+      background: var(--card);
       color: var(--text);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.15s ease;
     }
 
-    h2 {
-      margin: 0;
-      font-size: 15px;
+    .icon-btn:hover,
+    .icon-btn.active {
+      border-color: var(--line-strong);
+      background: var(--card-hover);
       color: var(--rose);
     }
 
-    label {
-      display: block;
-      font-size: 12.5px;
-      margin: 10px 0 5px;
-      color: var(--muted);
-      font-weight: bold;
+    .brand-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
     }
 
-    input,
-    select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: #0b0508;
+    .brand-right span {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-right span b {
+      color: var(--red-bright);
+    }
+
+    .avatar-logo {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #350810, #110407);
+      border: 1.5px solid var(--red-bright);
       color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 11.5px;
+      font-weight: 900;
+      box-shadow: 0 0 14px var(--red-glow);
+    }
+
+    /* البحث والإشعارات */
+    .search-wrap {
+      display: none;
+      padding: 10px 14px 0;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .search-wrap.open {
+      display: block;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 10px 14px;
       font-size: 13px;
       outline: none;
     }
 
-    input:focus,
-    select:focus {
-      border-color: var(--line-strong);
+    .search-input:focus {
+      box-shadow: 0 0 0 3px rgba(255, 28, 43, 0.16);
     }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+    .notice-bar {
+      display: none;
+      max-width: 980px;
+      margin: 10px 14px 0;
+      padding: 9px 13px;
+      border-radius: 11px;
+      background: rgba(217, 11, 24, 0.16);
+      border: 1px solid var(--line-strong);
+      color: var(--rose);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
     }
 
-    .row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .notice-bar.show {
+      display: block;
     }
 
-    .check-row {
+    /* المحتوى الرئيسي */
+    .content {
+      padding: 12px 14px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .tab-page {
+      display: none;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 12px;
-      font-size: 13px;
-      cursor: pointer;
     }
 
-    .check-row input {
-      width: auto;
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--red-bright), var(--red-dark));
     }
 
-    .sub-box {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 12px;
+    .section-count {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
       background: var(--card);
       border: 1px solid var(--line);
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
-    .sub-box-title {
-      font-size: 12.5px;
-      font-weight: bold;
-      color: var(--rose);
-      margin-bottom: 6px;
-    }
-
-    .btn-row {
+    /* الفلاتر */
+    .filters {
       display: flex;
+      align-items: center;
       gap: 8px;
-      margin-top: 14px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
     }
 
-    .btn {
-      flex: 1;
-      padding: 12px;
-      border: 0;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
-      color: #fff;
-      font-size: 13.5px;
-      font-weight: bold;
-      cursor: pointer;
+    .filters::-webkit-scrollbar {
+      display: none;
     }
 
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: default;
-    }
-
-    .btn-secondary {
-      padding: 12px 14px;
-      border-radius: 11px;
-      border: 1px solid var(--line-strong);
+    .chip {
+      flex: 0 0 auto;
       background: var(--card);
       color: var(--text);
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      border-radius: 8px;
       border: 1px solid var(--line);
-      background: var(--card);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: bold;
+      border-radius: 11px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
       cursor: pointer;
+      transition: 0.16s ease;
     }
 
-    .btn-sm:hover {
+    .chip:hover {
       border-color: var(--line-strong);
       background: var(--card-hover);
     }
 
-    .btn-del {
-      background: #4a060c;
-      border-color: rgba(255, 30, 45, 0.45);
+    .chip.active {
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      border-color: var(--red-bright);
+      box-shadow: 0 6px 16px var(--red-glow);
     }
 
-    .status {
-      margin-top: 12px;
+    /* شبكة المصارعة 3×3 (3 فوك و3 جواها) */
+    .wrestling-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .poster-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .poster-card:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: var(--line-strong);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .poster-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: linear-gradient(165deg, #2d0911, #0d0609);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-placeholder {
+      text-align: center;
+      padding: 8px;
+      font-weight: 900;
       font-size: 12.5px;
-      min-height: 18px;
-      color: var(--rose);
-      word-break: break-word;
+      color: var(--text);
+      line-height: 1.4;
     }
 
-    .list-item {
+    .soon-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 7px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    .cat-badge {
+      position: absolute;
+      bottom: 7px;
+      left: 7px;
+      background: rgba(11, 5, 8, 0.88);
+      border: 1px solid var(--line-strong);
+      color: var(--rose);
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .poster-title {
+      padding: 8px 6px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    /* شبكة القنوات 3×3 (3 فوك و3 جواها) */
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .ch-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      text-align: right;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      padding: 0;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ch-box:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      background: var(--card-hover);
+    }
+
+    .ch-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(150deg, #2b0910, #0e0609);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .ch-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ch-thumb-placeholder {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--rose);
+      padding: 6px;
+      text-align: center;
+    }
+
+    .ch-body {
+      padding: 9px 10px 10px;
+    }
+
+    .ch-badge {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: var(--rose);
+      background: rgba(217, 11, 24, 0.18);
+      border: 1px solid var(--line);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .ch-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 2px;
+      line-height: 1.3;
+    }
+
+    .ch-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 30px 14px;
+      background: var(--surface);
+      border: 1px dashed var(--line-strong);
+      border-radius: 14px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    /* الإعدادات */
+    .settings-box {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .settings-box h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--rose);
+    }
+
+    .settings-box p {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .settings-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dl-link,
+    .sec-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      text-decoration: none;
+      border: 1px solid var(--line-strong);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sec-btn.dark {
+      background: var(--card);
+      color: var(--text);
+    }
+
+    /* نافذة المشغل */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(6, 3, 4, 0.93);
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal.open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 820px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-head strong {
+      font-size: 14px;
+      color: var(--rose);
+    }
+
+    .modal-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .close-btn {
       background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
-    .item-title {
-      font-size: 13.5px;
-      font-weight: bold;
+    .close-btn:hover {
+      background: var(--card-hover);
     }
 
-    .item-sub {
+    .stage {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+    }
+
+    video,
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .player-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #0d0609;
+      border-top: 1px solid var(--line);
       font-size: 11.5px;
       color: var(--muted);
-      margin-top: 2px;
     }
 
-    .item-actions {
+    .player-meta-bar b {
+      color: var(--text);
+    }
+
+    .qualities-bar {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 10px 14px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+
+    .qualities-bar.show {
       display: flex;
-      gap: 6px;
-      flex-shrink: 0;
     }
 
-    @media (max-width: 580px) {
-      .row-2,
-      .row-3 {
-        grid-template-columns: 1fr;
-      }
-      .btn-row {
-        flex-direction: column;
-      }
+    .q-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .q-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .q-btn.active {
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      border-color: var(--red-bright);
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px 10px 12px;
+      background: rgba(11, 5, 7, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+    }
+
+    .nav-item {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 13px;
+      padding: 9px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      border-color: var(--line-strong);
+      box-shadow: 0 4px 16px var(--red-glow);
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel">
-      <div class="head-row">
-        <h1>TIGER <b>TV</b> — لوحة التحكم</h1>
-        <button type="button" class="btn-sm" id="clearTokenBtn">مسح التوكن</button>
-      </div>
-
-      <label>GitHub Token (ينحفظ محلياً في متصفحك فقط ولا يُكتب في الكود)</label>
-      <input type="password" id="tokenInput" placeholder="الصق التوكن هنا..." />
-
-      <div class="row-2">
-        <div>
-          <label>القسم</label>
-          <select id="section">
-            <option value="wrestling">مصارعة (wrestling)</option>
-            <option value="channels">قنوات (channels)</option>
-          </select>
-        </div>
-        <div>
-          <label>نوع البث الأساسي</label>
-          <select id="streamType">
-            <option value="hls">HLS (m3u8)</option>
-            <option value="mp4">MP4</option>
-            <option value="iframe">Iframe</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label>الاسم / العنوان</label>
-          <input type="text" id="title" placeholder="مثال: عرض راو أو قناة رياضية" />
-        </div>
-        <div>
-          <label id="tagOrCatLabel">التصنيف (WWE / AEW / UFC)</label>
-          <input type="text" id="tagOrCat" placeholder="مثال: WWE أو بث مباشر" />
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label>رابط الصورة / البوستر</label>
-          <input type="url" id="image" placeholder="https://.../poster.jpg" />
-        </div>
-        <div>
-          <label>رابط البث الأساسي (URL)</label>
-          <input type="url" id="url" placeholder="https://.../stream.m3u8" />
-        </div>
-      </div>
-
-      <label class="check-row" id="soonWrap">
-        <input type="checkbox" id="soon" />
-        <span>إظهار شارة (قريباً) على البطاقة</span>
-      </label>
-
-      <div class="sub-box">
-        <div class="sub-box-title">جودات إضافية اختيارية (تظهر للمشاهد داخل المشغل)</div>
-        <div class="row-3">
-          <div>
-            <label>رابط 1080p</label>
-            <input type="url" id="q1080" placeholder="https://.../1080.m3u8" />
-          </div>
-          <div>
-            <label>رابط 720p</label>
-            <input type="url" id="q720" placeholder="https://.../720.m3u8" />
-          </div>
-          <div>
-            <label>رابط 480p</label>
-            <input type="url" id="q480" placeholder="https://.../480.m3u8" />
-          </div>
-        </div>
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="btn" id="saveBtn">إضافة ونشر إلى channels.json</button>
-        <button type="button" class="btn-secondary" id="cancelEditBtn" style="display:none;">إلغاء التعديل</button>
-      </div>
-
-      <div class="status" id="status"></div>
+  <header class="topbar">
+    <div class="left-tools">
+      <button type="button" class="refresh-btn" id="refreshBtn">تحديث</button>
+      <button type="button" class="icon-btn" id="searchToggleBtn" title="بحث">بحث</button>
+      <button type="button" class="icon-btn" id="quickInfoBtn" title="تطبيق">APK</button>
     </div>
 
-    <div class="panel">
-      <div class="head-row">
-        <h2>العناصر المنشورة في channels.json</h2>
-        <button type="button" class="btn-sm" id="reloadListBtn">تحديث القائمة</button>
-      </div>
-      <div id="itemsList"></div>
+    <div class="brand-right">
+      <span>TIGER <b>TV</b></span>
+      <div class="avatar-logo">TV</div>
     </div>
+  </header>
+
+  <div class="search-wrap" id="searchWrap">
+    <input type="search" class="search-input" id="searchInput" placeholder="ابحث عن عرض مصارعة أو قناة..." />
   </div>
 
-  <script>
-    const OWNER = "alisonecena-ops";
-    const REPO = "tigertv-watch";
-    const PATH = "channels.json";
-    const BRANCH = "main";
-    const STORAGE_KEY = "tigertv_gh_token";
+  <div class="notice-bar" id="noticeBar"></div>
 
-    const tokenInput = document.getElementById("tokenInput");
-    const clearTokenBtn = document.getElementById("clearTokenBtn");
-    const sectionEl = document.getElementById("section");
-    const streamTypeEl = document.getElementById("streamType");
-    const titleEl = document.getElementById("title");
-    const tagOrCatLabel = document.getElementById("tagOrCatLabel");
-    const tagOrCatEl = document.getElementById("tagOrCat");
-    const imageEl = document.getElementById("image");
-    const urlEl = document.getElementById("url");
-    const soonEl = document.getElementById("soon");
-    const soonWrap = document.getElementById("soonWrap");
-    const q1080El = document.getElementById("q1080");
-    const q720El = document.getElementById("q720");
-    const q480El = document.getElementById("q480");
-    const saveBtn = document.getElementById("saveBtn");
-    const cancelEditBtn = document.getElementById("cancelEditBtn");
-    const statusEl = document.getElementById("status");
-    const itemsListEl = document.getElementById("itemsList");
-    const reloadListBtn = document.getElementById("reloadListBtn");
+  <main class="content">
+    <!-- قسم المصارعة -->
+    <section class="tab-page active" id="pageWrestling">
+      <div class="section-head">
+        <h2 class="section-title">عروض المصارعة</h2>
+        <span class="section-count" id="wrestlingCount">0</span>
+      </div>
 
-    tokenInput.value = localStorage.getItem(STORAGE_KEY) || "";
-    tokenInput.addEventListener("input", () => {
-      localStorage.setItem(STORAGE_KEY, tokenInput.value.trim());
-    });
+      <div class="filters" id="filtersBar">
+        <button type="button" class="chip active" data-cat="الكل">الكل</button>
+        <button type="button" class="chip" data-cat="WWE">WWE</button>
+        <button type="button" class="chip" data-cat="AEW">AEW</button>
+        <button type="button" class="chip" data-cat="UFC">UFC</button>
+      </div>
 
-    clearTokenBtn.onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      tokenInput.value = "";
-      statusEl.textContent = "تم مسح التوكن من المتصفح.";
-    };
+      <div class="wrestling-grid" id="wrestlingGrid"></div>
+    </section>
 
-    let currentSha = "";
-    let currentData = { version: "1.0", wrestling: [], channels: [] };
-    let editingIndex = null;
-    let editingSection = null;
+    <!-- قسم القنوات -->
+    <section class="tab-page" id="pageChannels">
+      <div class="section-head">
+        <h2 class="section-title">القنوات المباشرة</h2>
+        <span class="section-count" id="channelsCount">0</span>
+      </div>
 
-    function getToken() {
-      const t = tokenInput.value.trim();
-      if (t) localStorage.setItem(STORAGE_KEY, t);
-      return t;
-    }
+      <div class="channels-grid" id="channelsGrid"></div>
+    </section>
 
-    function toBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    function fromBase64(b64) {
-      const clean = b64.replace(/\s+/g, "");
-      const bin = atob(clean);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    function syncSectionUi() {
-      const isWrestling = sectionEl.value === "wrestling";
-      soonWrap.style.display = isWrestling ? "flex" : "none";
-      tagOrCatLabel.textContent = isWrestling ? "التصنيف (WWE / AEW / UFC)" : "الوسم / الوصف";
-    }
-
-    function resetForm() {
-      editingIndex = null;
-      editingSection = null;
-      titleEl.value = "";
-      tagOrCatEl.value = "";
-      imageEl.value = "";
-      urlEl.value = "";
-      soonEl.checked = false;
-      q1080El.value = "";
-      q720El.value = "";
-      q480El.value = "";
-      saveBtn.textContent = "إضافة ونشر إلى channels.json";
-      cancelEditBtn.style.display = "none";
-    }
-
-    function buildQualities(baseUrl, baseType) {
-      const list = [];
-      const u1080 = q1080El.value.trim();
-      const u720 = q720El.value.trim();
-      const u480 = q480El.value.trim();
-
-      if (baseUrl) {
-        list.push({ label: "تلقائي", type: baseType, url: baseUrl });
-      }
-      if (u1080) {
-        list.push({ label: "1080p", type: baseType, url: u1080 });
-      }
-      if (u720) {
-        list.push({ label: "720p", type: baseType, url: u720 });
-      }
-      if (u480) {
-        list.push({ label: "480p", type: baseType, url: u480 });
-      }
-      return list;
-    }
-
-    async function fetchRemote() {
-      const token = getToken();
-      if (!token) {
-        statusEl.textContent = "أدخل GitHub Token أولاً ثم اضغط تحديث القائمة أو إضافة.";
-        return;
-      }
-
-      const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}&t=${Date.now()}`;
-      const res = await fetch(apiUrl, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json"
-        },
-        cache: "no-store"
-      });
-
-      if (res.status === 404) {
-        currentSha = "";
-        currentData = { version: "1.0", wrestling: [], channels: [] };
-        renderCurrentList();
-        return;
-      }
-
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`خطأ قراءة (${res.status}): ${errText}`);
-      }
-
-      const json = await res.json();
-      currentSha = json.sha || "";
-      const parsed = JSON.parse(fromBase64(json.content || ""));
-      currentData = {
-        version: parsed.version || "1.0",
-        wrestling: Array.isArray(parsed.wrestling) ? parsed.wrestling : [],
-        channels: Array.isArray(parsed.channels) ? parsed.channels : []
-      };
-      renderCurrentList();
-    }
-
-    async function saveRemote(commitMsg) {
-      const token = getToken();
-      if (!token) throw new Error("يرجى إدخال GitHub Token أولاً.");
-
-      currentData.updated_at = new Date().toISOString().slice(0, 10);
-      const putUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
-      const payload = {
-        message: commitMsg,
-        content: toBase64(JSON.stringify(currentData, null, 2)),
-        branch: BRANCH
-      };
-      if (currentSha) payload.sha = currentSha;
-
-      const res = await fetch(putUrl, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`خطأ حفظ (${res.status}): ${errText}`);
-      }
-
-      const updated = await res.json();
-      currentSha = updated.content && updated.content.sha ? updated.content.sha : currentSha;
-      renderCurrentList();
-    }
-
-    function fillFormForEdit(sec, idx) {
-      const item = currentData[sec][idx];
-      if (!item) return;
-
-      editingSection = sec;
-      editingIndex = idx;
-      sectionEl.value = sec;
-      syncSectionUi();
-
-      titleEl.value = item.title || "";
-      tagOrCatEl.value = sec === "wrestling" ? (item.cat || "") : (item.tag || "");
-      imageEl.value = item.image || "";
-      streamTypeEl.value = item.type || "hls";
-      urlEl.value = item.url || "";
-      soonEl.checked = Boolean(item.soon);
-
-      q1080El.value = "";
-      q720El.value = "";
-      q480El.value = "";
-      if (Array.isArray(item.qualities)) {
-        item.qualities.forEach(q => {
-          if (!q || !q.url) return;
-          if (q.label === "1080p") q1080El.value = q.url;
-          else if (q.label === "720p") q720El.value = q.url;
-          else if (q.label === "480p") q480El.value = q.url;
-        });
-      }
-
-      saveBtn.textContent = "حفظ التعديل إلى channels.json";
-      cancelEditBtn.style.display = "inline-block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function renderCurrentList() {
-      const sec = sectionEl.value;
-      const list = currentData[sec] || [];
-      itemsListEl.innerHTML = "";
-
-      if (!list.length) {
-        itemsListEl.innerHTML = `<div class="item-sub">لا توجد عناصر في هذا القسم حالياً.</div>`;
-        return;
-      }
-
-      list.forEach((item, idx) => {
-        const qCount = Array.isArray(item.qualities) ? item.qualities.length : (item.url ? 1 : 0);
-        const row = document.createElement("div");
-        row.className = "list-item";
-        row.innerHTML = `
-          <div>
-            <div class="item-title">${item.title || "بدون عنوان"}</div>
-            <div class="item-sub">${item.cat || item.tag || "عام"} • ${item.type || "hls"} • ${qCount} روابط</div>
-          </div>
-          <div class="item-actions">
-            <button type="button" class="btn-sm" data-act="edit">تعديل</button>
-            <button type="button" class="btn-sm btn-del" data-act="del">حذف</button>
-          </div>
-        `;
-
-        row.querySelector('[data-act="edit"]').onclick = () => fillFormForEdit(sec, idx);
-        row.querySelector('[data-act="del"]').onclick = async () => {
-          statusEl.textContent = "جاري الحذف...";
-          try {
-            currentData[sec].splice(idx, 1);
-            await saveRemote(`Delete ${item.title || "item"} from ${sec}`);
-            if (editingSection === sec && editingIndex === idx) resetForm();
-            statusEl.textContent = "تم الحذف وتحديث channels.json.";
-          } catch (e) {
-            statusEl.textContent = e.message;
-          }
-        };
-
-        itemsListEl.appendChild(row);
-      });
-    }
-
-    saveBtn.onclick = async () => {
-      const token = getToken();
-      const sec = sectionEl.value;
-      const title = titleEl.value.trim();
-      const tagOrCat = tagOrCatEl.value.trim();
-      const type = streamTypeEl.value;
-      const image = imageEl.value.trim();
-      const url = urlEl.value.trim() || q1080El.value.trim() || q720El.value.trim() || q480El.value.trim();
-      const soon = soonEl.checked;
-      const qualities = buildQualities(url, type);
-
-      if (!token) {
-        statusEl.textContent = "أدخل GitHub Token أولاً.";
-        return;
-      }
-      if (!title || !url) {
-        statusEl.textContent = "اكتب الاسم ورابط البث أولاً.";
-        return;
-      }
-
-      saveBtn.disabled = true;
-      statusEl.textContent = "جاري المزامنة مع channels.json...";
-
-      try {
-        await fetchRemote();
-
-        const existingId =
-          editingIndex !== null && editingSection === sec && currentData[sec][editingIndex]
-            ? currentData[sec][editingIndex].id
-            : String(Date.now());
-
-        const entry =
-          sec === "wrestling"
-            ? {
-                id: existingId,
-                title,
-                cat: tagOrCat || "عام",
-                soon,
-                image,
-                type,
-                url,
-                qualities
-              }
-            : {
-                id: existingId,
-                title,
-                tag: tagOrCat || "بث مباشر",
-                image,
-                type,
-                url,
-                qualities
-              };
-
-        if (editingIndex !== null && editingSection === sec && currentData[sec][editingIndex]) {
-          currentData[sec][editingIndex] = entry;
-          await saveRemote(`Update ${title} in ${sec}`);
-          statusEl.textContent = "تم تعديل العنصر ونشره في channels.json.";
-        } else {
-          currentData[sec].unshift(entry);
-          await saveRemote(`Add ${title} to ${sec}`);
-          statusEl.textContent = "تمت الإضافة ونشرها في channels.json بنجاح.";
-        }
-
-        resetForm();
-      } catch (e) {
-        statusEl.textContent = e.message;
-      } finally {
-        saveBtn.disabled = false;
-      }
-    };
-
-    cancelEditBtn.onclick = resetForm;
-
-    sectionEl.onchange = () => {
-      syncSectionUi();
-      renderCurrentList();
-    };
-
-    reloadListBtn.onclick = async () => {
-      statusEl.textContent = "جاري جلب القائمة...";
-      try {
-        await fetchRemote();
-        statusEl.textContent = "تم تحديث القائمة.";
-      } catch (e) {
-        statusEl.textContent = e.message;
-      }
-    };
-
-    syncSectionUi();
-    if (getToken()) {
-      fetchRemote().catch(e => {
-        statusEl.textContent = e.message;
-      });
-    }
-  </script>
-</body>
-</html>
+    <!-- قسم الإعدادات -->
+    <section class="tab-page" id="pageSettings">
+      <div class="settings-box">
+        <h3>TIGER TV — المنصة المتكاملة</h3>
+        <p>مشاهدة فورية للمصارعة والقنوات عبر المتصفح مع دعم الصور والجودات المتعددة ومزامنة مباشرة مع ملف البيانات المركزي.</p>
+        <div class="settings-actions">
+          <a class="dl-link" href="https://tigertv.rest/" target="_blank" rel="noopener">موقع التحميل الرسمي</a>
+          <button type="button" class="sec-btn dark" id="forceSyncBtn">مزام
