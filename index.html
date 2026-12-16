@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>TIGER TV — مشاهدة مباشرة</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plyr@3.7.8/dist/plyr.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/video.js@8.16.1/dist/video-js.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/plyr@3.7.8/dist/plyr.polyfilled.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/video.js@8.16.1/dist/video.min.js"></script>
   <style>
     :root {
       --bg: #070405;
@@ -20,6 +24,7 @@
       --muted: #b79ca2;
       --line: rgba(255, 36, 54, 0.16);
       --line-strong: rgba(255, 36, 54, 0.42);
+      --plyr-color-main: #ff1c2b;
     }
 
     * {
@@ -549,6 +554,41 @@
       background: var(--card-hover);
     }
 
+    .engine-switcher {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 14px;
+      background: #0b0508;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .engine-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .eng-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.14s ease;
+    }
+
+    .eng-btn.active {
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      border-color: var(--red-bright);
+    }
+
     .stage {
       width: 100%;
       aspect-ratio: 16 / 9;
@@ -556,12 +596,21 @@
       position: relative;
     }
 
-    video,
-    iframe {
+    .stage .plyr,
+    .stage .plyr__video-wrapper,
+    .stage .video-js,
+    .stage video,
+    .stage iframe {
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
+    }
+
+    .video-js .vjs-big-play-button {
+      background-color: rgba(255, 28, 43, 0.85);
+      border-color: #ff737c;
+      border-radius: 12px;
     }
 
     .fallback-box {
@@ -755,6 +804,16 @@
           <button type="button" class="close-btn" id="closePlayerBtn">إغلاق</button>
         </div>
       </div>
+
+      <div class="engine-switcher" id="engineSwitcher">
+        <span class="engine-label">المشغل:</span>
+        <button type="button" class="eng-btn active" data-engine="auto">تلقائي (HLS)</button>
+        <button type="button" class="eng-btn" data-engine="html5">HTML5 مباشر</button>
+        <button type="button" class="eng-btn" data-engine="plyr">Plyr</button>
+        <button type="button" class="eng-btn" data-engine="videojs">Video.js</button>
+        <button type="button" class="eng-btn" data-engine="iframe">Iframe</button>
+      </div>
+
       <div class="stage" id="playerStage"></div>
       <div class="player-meta-bar">
         <span>الحالة: <b id="playerStatus">جاهز</b></span>
@@ -781,6 +840,9 @@
       search: ""
     };
 
+    let selectedEngine = "auto";
+    let plyrInstance = null;
+    let vjsPlayer = null;
     let tigerHls = null;
     let tigerRetryTimer = null;
     let currentStream = { url: "", title: "" };
@@ -941,10 +1003,21 @@
         tigerHls.destroy();
         tigerHls = null;
       }
+      if (plyrInstance) {
+        plyrInstance.destroy();
+        plyrInstance = null;
+      }
+      if (vjsPlayer) {
+        vjsPlayer.dispose();
+        vjsPlayer = null;
+      }
       playerStage.innerHTML = "";
+      muteStreamBtn.textContent = "كتم الصوت";
+    }
+
+    function clearQualities() {
       qualitiesBar.innerHTML = `<span class="q-label">الجودة:</span>`;
       qualitiesBar.classList.remove("show");
-      muteStreamBtn.textContent = "كتم الصوت";
     }
 
     function showFallback(url, message) {
@@ -956,56 +1029,25 @@
       `;
     }
 
-    function playStreamUrl(url, title) {
-      destroyPlayer();
-      const cleanUrl = (url || "").trim();
-      currentStream = { url: cleanUrl, title: title || "المشغل" };
-
-      playerTitle.textContent = currentStream.title;
-      playerStatus.textContent = "جاري الاتصال بالبث...";
-      playerInfo.textContent = "";
-
-      if (!cleanUrl) {
-        playerStatus.textContent = "غير متوفر";
-        showFallback("", "لا يوجد رابط بث متاح لهذا العنصر.");
-        return;
-      }
-
-      const isEmbed = /youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|iframe|embed|player/i.test(cleanUrl) && !/\.m3u8(\?|$)/i.test(cleanUrl);
-      if (isEmbed) {
-        const iframe = document.createElement("iframe");
-        iframe.src = cleanUrl;
-        iframe.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
-        iframe.allowFullscreen = true;
-        playerStage.appendChild(iframe);
-        playerStatus.textContent = "يعمل (Embed)";
-        playerInfo.textContent = "Embed";
-        return;
-      }
-
-      const video = document.createElement("video");
-      video.controls = true;
-      video.autoplay = true;
-      video.playsInline = true;
-      video.setAttribute("webkit-playsinline", "");
-      video.preload = "auto";
-      playerStage.appendChild(video);
-
-      if (/\.m3u8(\?|$)/i.test(cleanUrl) && window.Hls && window.Hls.isSupported()) {
-        playerInfo.textContent = "HLS Live";
+    function attachHlsIfNeeded(url, videoEl, onPlaySuccess) {
+      const isHls = /\.m3u8(\?|$)/i.test(url);
+      if (isHls && window.Hls && window.Hls.isSupported()) {
         tigerHls = new window.Hls({
           enableWorker: true,
           lowLatencyMode: true,
           backBufferLength: 30
         });
-        tigerHls.loadSource(cleanUrl);
-        tigerHls.attachMedia(video);
+        tigerHls.loadSource(url);
+        tigerHls.attachMedia(videoEl);
 
         tigerHls.on(window.Hls.Events.MANIFEST_PARSED, () => {
           playerStatus.textContent = "مباشر (HLS)";
-          video.play().catch(() => {
-            playerStatus.textContent = "اضغط تشغيل لبدء البث";
-          });
+          const playPromise = videoEl.play();
+          if (playPromise && playPromise.catch) {
+            playPromise.then(onPlaySuccess || (() => {})).catch(() => {
+              playerStatus.textContent = "اضغط تشغيل لبدء البث";
+            });
+          }
         });
 
         tigerHls.on(window.Hls.Events.ERROR, (_ev, data) => {
@@ -1019,33 +1061,132 @@
               tigerHls.recoverMediaError();
             } else {
               playerStatus.textContent = "تعذر تشغيل البث";
-              showFallback(cleanUrl, "تعذر تشغيل رابط البث داخل المتصفح.");
+              showFallback(url, "تعذر تشغيل رابط البث داخل المتصفح.");
             }
           }
         });
-      } else {
-        playerInfo.textContent = "Direct";
-        video.src = cleanUrl;
-        video.addEventListener("loadeddata", () => {
-          playerStatus.textContent = "جاهز للتشغيل";
-          video.play().catch(() => {
-            playerStatus.textContent = "اضغط تشغيل لبدء البث";
-          });
+        return true;
+      }
+      return false;
+    }
+
+    function playStreamUrl(url, title, engineOverride = null) {
+      destroyPlayer();
+      const cleanUrl = (url || "").trim();
+      const mode = engineOverride || selectedEngine;
+      currentStream = { url: cleanUrl, title: title || "المشغل" };
+
+      playerTitle.textContent = currentStream.title;
+      playerStatus.textContent = "جاري الاتصال بالبث...";
+      playerInfo.textContent = mode.toUpperCase();
+
+      if (!cleanUrl) {
+        playerStatus.textContent = "غير متوفر";
+        showFallback("", "لا يوجد رابط بث متاح لهذا العنصر.");
+        return;
+      }
+
+      const autoEmbed = mode === "auto" && /youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|iframe|embed|player/i.test(cleanUrl) && !/\.m3u8(\?|$)/i.test(cleanUrl);
+      if (mode === "iframe" || autoEmbed) {
+        const iframe = document.createElement("iframe");
+        iframe.src = cleanUrl;
+        iframe.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+        iframe.allowFullscreen = true;
+        playerStage.appendChild(iframe);
+        playerStatus.textContent = "يعمل (Iframe)";
+        playerInfo.textContent = "Iframe";
+        return;
+      }
+
+      if (mode === "videojs") {
+        const videoEl = document.createElement("video");
+        videoEl.className = "video-js vjs-default-skin vjs-big-play-centered";
+        videoEl.setAttribute("playsinline", "");
+        videoEl.setAttribute("webkit-playsinline", "");
+        playerStage.appendChild(videoEl);
+
+        vjsPlayer = window.videojs(videoEl, {
+          controls: true,
+          autoplay: true,
+          preload: "auto",
+          fluid: false,
+          fill: true
         });
-        video.addEventListener("playing", () => {
+        const techEl = vjsPlayer.tech({ IWillUseThisController: true }).el();
+        playerInfo.textContent = "Video.js";
+
+        const usedHls = attachHlsIfNeeded(cleanUrl, techEl, () => {
+          playerStatus.textContent = "يعمل الآن (Video.js)";
+        });
+        if (!usedHls) {
+          vjsPlayer.src({
+            src: cleanUrl,
+            type: /\.m3u8(\?|$)/i.test(cleanUrl) ? "application/x-mpegURL" : "video/mp4"
+          });
+          vjsPlayer.ready(() => {
+            vjsPlayer.play().catch(() => {
+              playerStatus.textContent = "اضغط تشغيل لبدء البث";
+            });
+          });
+          vjsPlayer.on("playing", () => {
+            playerStatus.textContent = "يعمل الآن (Video.js)";
+          });
+          vjsPlayer.on("error", () => {
+            playerStatus.textContent = "خطأ في الرابط";
+            showFallback(cleanUrl, "تعذر تشغيل هذا الرابط عبر Video.js.");
+          });
+        }
+        return;
+      }
+
+      const video = document.createElement("video");
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.setAttribute("webkit-playsinline", "");
+      video.preload = "auto";
+      playerStage.appendChild(video);
+
+      if (mode === "plyr" && window.Plyr) {
+        plyrInstance = new window.Plyr(video, {
+          controls: ["play-large", "play", "progress", "current-time", "mute", "volume", "fullscreen"],
+          ratio: "16:9"
+        });
+        playerInfo.textContent = "Plyr + HLS";
+      } else if (mode === "html5") {
+        playerInfo.textContent = "HTML5 مباشر";
+      } else {
+        playerInfo.textContent = "تلقائي (HLS/HTML5)";
+      }
+
+      if (mode !== "html5") {
+        const usedHls = attachHlsIfNeeded(cleanUrl, video, () => {
           playerStatus.textContent = "يعمل الآن";
         });
-        video.addEventListener("error", () => {
-          playerStatus.textContent = "خطأ في الرابط";
-          showFallback(cleanUrl, "تعذر تشغيل هذا الرابط مباشرة داخل المتصفح.");
-        });
+        if (usedHls) return;
       }
+
+      video.src = cleanUrl;
+      video.addEventListener("loadeddata", () => {
+        playerStatus.textContent = "جاهز للتشغيل";
+        video.play().catch(() => {
+          playerStatus.textContent = "اضغط تشغيل لبدء البث";
+        });
+      });
+      video.addEventListener("playing", () => {
+        playerStatus.textContent = "يعمل الآن";
+      });
+      video.addEventListener("error", () => {
+        playerStatus.textContent = "خطأ في الرابط";
+        showFallback(cleanUrl, "تعذر تشغيل هذا الرابط بهذا المشغل.");
+      });
     }
 
     function openPlayer(item) {
       const title = item.title || item.name || "مشاهدة";
       const qualities = Array.isArray(item.qualities) ? item.qualities : [];
       playerModal.classList.add("open");
+      clearQualities();
 
       if (qualities.length > 0) {
         playStreamUrl(qualities[0].url || item.url || item.stream || "", title);
@@ -1067,20 +1208,46 @@
       }
     }
 
+    document.querySelectorAll("#engineSwitcher .eng-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#engineSwitcher .eng-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedEngine = btn.dataset.engine || "auto";
+        if (currentStream.url) {
+          playStreamUrl(currentStream.url, currentStream.title, selectedEngine);
+        }
+      });
+    });
+
     document.getElementById("reloadStreamBtn").addEventListener("click", () => {
       if (currentStream.url) {
-        playStreamUrl(currentStream.url, currentStream.title);
+        playStreamUrl(currentStream.url, currentStream.title, selectedEngine);
       }
     });
 
     muteStreamBtn.addEventListener("click", () => {
+      if (vjsPlayer) {
+        const nextMuted = !vjsPlayer.muted();
+        vjsPlayer.muted(nextMuted);
+        muteStreamBtn.textContent = nextMuted ? "تشغيل الصوت" : "كتم الصوت";
+        return;
+      }
       const vid = playerStage.querySelector("video");
       if (!vid) return;
       vid.muted = !vid.muted;
+      if (plyrInstance) plyrInstance.muted = vid.muted;
       muteStreamBtn.textContent = vid.muted ? "تشغيل الصوت" : "كتم الصوت";
     });
 
     document.getElementById("fullscreenStreamBtn").addEventListener("click", () => {
+      if (plyrInstance && plyrInstance.fullscreen) {
+        plyrInstance.fullscreen.enter();
+        return;
+      }
+      if (vjsPlayer && vjsPlayer.isFullscreen !== undefined) {
+        if (!vjsPlayer.isFullscreen()) vjsPlayer.requestFullscreen();
+        return;
+      }
       const target = playerStage.querySelector("video, iframe") || playerStage;
       if (target.requestFullscreen) {
         target.requestFullscreen().catch(() => {});
