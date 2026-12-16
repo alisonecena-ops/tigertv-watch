@@ -2,131 +2,701 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم TIGER TV</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TIGER TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
       --bg: #080506;
-      --surface: #13090d;
-      --card: #1b0d13;
+      --surface: #12090c;
+      --card: #1a0c11;
+      --card-hover: #241017;
       --red: #dc0c18;
       --red-bright: #ff1e2d;
       --red-dark: #7d040b;
+      --red-glow: rgba(220, 12, 24, 0.34);
+      --rose: #ff6b74;
       --text: #fff7f8;
       --muted: #b39aa0;
-      --line: rgba(255, 42, 60, 0.25);
+      --line: rgba(255, 42, 60, 0.16);
+      --line-strong: rgba(255, 42, 60, 0.38);
     }
-    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
-      background: var(--bg);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% -8%, rgba(220, 12, 24, 0.28), transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(125, 4, 11, 0.22), transparent 45%),
+        var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding-bottom: 84px;
     }
-    .wrap {
-      max-width: 680px;
-      margin: 0 auto;
-    }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    h1 {
-      margin: 0 0 14px;
-      font-size: 19px;
-      color: var(--red-bright);
-    }
-    h2 {
-      margin: 0 0 10px;
-      font-size: 15px;
-      color: #ff6b74;
-    }
-    label {
-      display: block;
-      font-size: 12.5px;
-      margin: 10px 0 5px;
-      color: var(--muted);
-    }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: #0b0508;
-      color: var(--text);
-      font-size: 13px;
-    }
-    .row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-      font-size: 13px;
-    }
-    .check-row input { width: auto; }
-    .btn {
-      margin-top: 16px;
-      width: 100%;
-      padding: 12px;
-      border: 0;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
-      color: #fff;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-sm {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-del {
-      background: #4a060c;
-      border-color: rgba(255, 30, 45, 0.45);
-    }
-    .status {
-      margin-top: 12px;
-      font-size: 12.5px;
-      min-height: 18px;
-      color: #ff7a82;
-      word-break: break-word;
-    }
-    .list-item {
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(14, 6, 9, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .left-tools {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .refresh-btn {
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--red-glow);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--line-strong);
+      background: var(--card-hover);
+    }
+
+    .brand-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-right span {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-right span b {
+      color: var(--red-bright);
+    }
+
+    .avatar-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #2d080e, #120508);
+      border: 1.5px solid var(--red-bright);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 0 12px var(--red-glow);
+    }
+
+    .search-wrap {
+      display: none;
+      padding: 10px 12px 0;
+    }
+
+    .search-wrap.open {
+      display: block;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .content {
+      padding: 12px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .tab-page {
+      display: none;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      background: var(--card);
+      color: var(--text);
       border: 1px solid var(--line);
       border-radius: 11px;
-      padding: 10px 12px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--line-strong);
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      border-color: var(--red-bright);
+      box-shadow: 0 6px 16px var(--red-glow);
+    }
+
+    .wrestling-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .poster-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .poster-card:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: var(--line-strong);
+    }
+
+    .poster-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: linear-gradient(160deg, #2b0910, #0d0709);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-placeholder {
+      text-align: center;
+      padding: 8px;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .soon-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--red-bright);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 7px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .poster-title {
+      padding: 8px 6px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+    }
+
+    .ch-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: right;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .ch-box:hover {
+      border-color: var(--line-strong);
+      background: var(--card-hover);
+    }
+
+    .ch-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--rose);
+      background: rgba(220, 12, 24, 0.18);
+      border: 1px solid var(--line);
+      padding: 2px 8px;
+      border-radius: 999px;
       margin-bottom: 8px;
     }
-    .item-title { font-size: 13.5px; font-weight: bold; }
-    .item-sub { font-size: 11.5px; color: var(--muted); }
-    @media (max-width: 520px) {
-      .row-2 { grid-template-columns: 1fr; }
+
+    .ch-name {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .ch-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 14px;
+      background: var(--surface);
+      border: 1px dashed var(--line-strong);
+      border-radius: 14px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .settings-box {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .settings-box h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--rose);
+    }
+
+    .settings-box p {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .dl-link {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid var(--line-strong);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(6, 3, 4, 0.92);
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal.open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-head strong {
+      font-size: 14px;
+      color: var(--rose);
+    }
+
+    .close-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .stage {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+    }
+
+    video,
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px 10px 12px;
+      background: rgba(11, 5, 7, 0.96);
+      border-top: 1px solid var(--line);
+    }
+
+    .nav-item {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 13px;
+      padding: 9px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--red-bright), var(--red-dark));
+      color: #ffffff;
+      border-color: var(--line-strong);
+      box-shadow: 0 4px 16px var(--red-glow);
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel">
-      <h1>لوحة تحكم TIGER TV</h1>
+  <header class="topbar">
+    <div class="left-tools">
+      <button type="button" class="refresh-btn" id="refreshBtn">تحديث</button>
+      <button type="button" class="icon-btn" id="searchToggleBtn" title="بحث">بحث</button>
+      <button type="button" class="icon-btn" id="quickInfoBtn" title="تطبيق">APK</button>
+    </div>
 
-      <label>GitHub Token (ينحفظ محلياً في متصفحك فقط)</label>
-      <input type="password" id="tokenInput" placeholder="الصق الت
+    <div class="brand-right">
+      <span>TIGER <b>TV</b></span>
+      <div class="avatar-logo">TV</div>
+    </div>
+  </header>
+
+  <div class="search-wrap" id="searchWrap">
+    <input type="search" class="search-input" id="searchInput" placeholder="ابحث عن عرض أو قناة..." />
+  </div>
+
+  <main class="content">
+    <section class="tab-page active" id="pageWrestling">
+      <div class="filters" id="filtersBar">
+        <button type="button" class="chip active" data-cat="الكل">الكل</button>
+        <button type="button" class="chip" data-cat="WWE">WWE</button>
+        <button type="button" class="chip" data-cat="AEW">AEW</button>
+        <button type="button" class="chip" data-cat="UFC">UFC</button>
+      </div>
+
+      <div class="wrestling-grid" id="wrestlingGrid"></div>
+    </section>
+
+    <section class="tab-page" id="pageChannels">
+      <div class="channels-grid" id="channelsGrid"></div>
+    </section>
+
+    <section class="tab-page" id="pageSettings">
+      <div class="settings-box">
+        <h3>TIGER TV — نسخة الويب والآيفون</h3>
+        <p>مشاهدة مباشرة عبر المتصفح بدون تثبيت، ويمكنك أيضاً تحميل نسخة الأندرويد والتلفاز من الموقع الرسمي.</p>
+        <a class="dl-link" href="https://tigertv.rest/" target="_blank" rel="noopener">موقع التحميل الرسمي</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="playerModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="modalTitle">المشغل</strong>
+        <button type="button" class="close-btn" id="closeModalBtn">إغلاق</button>
+      </div>
+      <div class="stage" id="modalStage"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item" data-tab="pageChannels">
+      <span>قنوات</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="pageSettings">
+      <span>اعدادات</span>
+    </button>
+    <button type="button" class="nav-item active" data-tab="pageWrestling">
+      <span>المصارعة</span>
+    </button>
+  </nav>
+
+  <script>
+    const DATA_URL = "./channels.json";
+
+    let store = {
+      wrestling: [],
+      channels: []
+    };
+
+    let currentCat = "الكل";
+    let hls = null;
+
+    const wrestlingGrid = document.getElementById("wrestlingGrid");
+    const channelsGrid = document.getElementById("channelsGrid");
+    const filtersBar = document.getElementById("filtersBar");
+    const searchWrap = document.getElementById("searchWrap");
+    const searchInput = document.getElementById("searchInput");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const searchToggleBtn = document.getElementById("searchToggleBtn");
+    const quickInfoBtn = document.getElementById("quickInfoBtn");
+    const playerModal = document.getElementById("playerModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalStage = document.getElementById("modalStage");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function stopStream() {
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+      modalStage.innerHTML = "";
+    }
+
+    function openPlayer(item) {
+      if (!item || !item.url) return;
+      modalTitle.textContent = item.title || "المشغل";
+      playerModal.classList.add("open");
+      stopStream();
+
+      if (item.type === "iframe") {
+        modalStage.innerHTML = `<iframe src="${item.url}" allowfullscreen allow="autoplay; fullscreen; picture-in-picture"></iframe>`;
+        return;
+      }
+
+      modalStage.innerHTML = `<video id="vid" controls playsinline webkit-playsinline preload="metadata" autoplay></video>`;
+      const vid = document.getElementById("vid");
+
+      if (vid.canPlayType("application/vnd.apple.mpegurl")) {
+        vid.src = item.url;
+        vid.play().catch(() => {});
+      } else if (window.Hls && window.Hls.isSupported()) {
+        hls = new window.Hls();
+        hls.loadSource(item.url);
+        hls.attachMedia(vid);
+        hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          vid.play().catch(() => {});
+        });
+      } else {
+        vid.src = item.url;
+      }
+    }
+
+    function renderWrestling() {
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const list = store.wrestling.filter(item => {
+        const catOk = currentCat === "الكل" || (item.cat || "").toUpperCase() === currentCat.toUpperCase();
+        const qOk = !q || (item.title || "").toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      wrestlingGrid.innerHTML = "";
+      if (!list.length) {
+        wrestlingGrid.innerHTML = `<div class="empty-state">لا توجد عروض مصارعة حالياً</div>`;
+        return;
+      }
+
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "poster-card";
+        const imgHtml = item.image
+          ? `<img src="${item.image}" alt="${item.title}" loading="lazy" />`
+          : `<div class="poster-placeholder">${item.title}</div>`;
+        const soonHtml = item.soon ? `<span class="soon-badge">قريباً</span>` : "";
+
+        card.innerHTML = `
+          <div class="poster-box">
+            ${imgHtml}
+            ${soonHtml}
+          </div>
+          <div class="poster-title">${item.title}</div>
+        `;
+        card.onclick = () => openPlayer(item);
+        wrestlingGrid.appendChild(card);
+      });
+    }
+
+    function renderChannels() {
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const list = store.channels.filter(ch => !q || (ch.title || "").toLowerCase().includes(q));
+
+      channelsGrid.innerHTML = "";
+      if (!list.length) {
+        channelsGrid.innerHTML = `<div class="empty-state">لا توجد قنوات حالياً</div>`;
+        return;
+      }
+
+      list.forEach(ch => {
+        const box = document.createElement("button");
+        box.type = "button";
+        box.className = "ch-box";
+        box.innerHTML = `
+          <span class="ch-badge">LIVE</span>
+          <div class="ch-name">${ch.title}</div>
+          <div class="ch-sub">${ch.tag || "بث مباشر"}</div>
+        `;
+        box.onclick = () => openPlayer(ch);
+        channelsGrid.appendChild(box);
+      });
+    }
+
+    function loadData() {
+      fetch(`${DATA_URL}?t=${Date.now()}`, { cache: "no-store" })
+        .then(r => {
+          if (!r.ok) throw new Error("fetch failed");
+          return r.json();
+        })
+        .then(data => {
+          store.wrestling = Array.isArray(data.wrestling) ? data.wrestling : [];
+          store.channels = Array.isArray(data.channels) ? data.channels : [];
+          renderWrestling();
+          renderChannels();
+        })
+        .catch(() => {
+          renderWrestling();
+          renderChannels();
+        });
+    }
+
+    filtersBar.querySelectorAll(".chip").forEach(chip => {
+      chip.onclick = () => {
+        filtersBar.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentCat = chip.dataset.cat;
+        renderWrestling();
+      };
+    });
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    searchToggleBtn.onclick = () => {
+      searchWrap.classList.toggle("open");
+      if (searchWrap.classList.contains("open")) searchInput.focus();
+    };
+
+    searchInput.oninput = () => {
+      renderWrestling();
+      renderChannels();
+    };
+
+    refreshBtn.onclick = loadData;
+
+    quickInfoBtn.onclick = () => {
+      window.open("https://tigertv.rest/", "_blank", "noopener");
+    };
+
+    closeModalBtn.onclick = () => {
+      stopStream();
+      playerModal.classList.remove("open");
+    };
+
+    playerModal.onclick = e => {
+      if (e.target === playerModal) {
+        stopStream();
+        playerModal.classList.remove("open");
+      }
+    };
+
+    loadData();
+  </script>
+</body>
+</html>
