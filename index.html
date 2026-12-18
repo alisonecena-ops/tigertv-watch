@@ -2,249 +2,366 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TIGER TV • مشاهدة مباشرة ومصارعة</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: #05070d; color: #f8fafc; }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: linear-gradient(180deg, #b91c1c, #1a090c);
-      border-bottom: 1px solid #451218; padding: 12px 16px;
+    :root {
+      --bg: #05070d;
+      --surface: #0e1422;
+      --card: #131b2e;
+      --border: #253352;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --red: #dc2626;
+      --red-dark: #7f1d1d;
+      --gold: #eab308;
+      --green: #22c55e;
+      --radius: 14px;
     }
-    .head-wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 20px; color: #fff; }
-    .brand span { background: #eab308; color: #090b10; font-size: 11px; padding: 2px 8px; border-radius: 99px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; justify-content: flex-end; }
-    input, select {
-      background: #141b2d; color: #fff; border: 1px solid #334155;
-      border-radius: 10px; padding: 8px 12px; font-size: 13px; outline: none;
+
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); min-height: 100%; }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(180deg, rgba(153, 27, 27, 0.96), rgba(11, 15, 25, 0.96));
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    input { min-width: 210px; }
-    .tabs { max-width: 1200px; margin: 14px auto 0; padding: 0 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .topbar-inner {
+      max-width: 1280px; margin: 0 auto; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: .3px; }
+    .brand-badge {
+      background: var(--gold); color: #090b10; font-size: 11px; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; justify-content: flex-end; }
+    .search-box { position: relative; min-width: 220px; flex: 0 1 320px; }
+    .search-box input {
+      width: 100%; background: rgba(9, 13, 23, 0.85); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; outline: none;
+    }
+    .search-box input:focus, select:focus { border-color: var(--gold); }
+    select, .btn {
+      background: rgba(9, 13, 23, 0.85); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 700; outline: none; cursor: pointer;
+    }
+    .btn-refresh { background: rgba(255, 255, 255, 0.1); }
+    .btn-refresh:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Container */
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+
+    /* Tabs & Category Chips */
+    .nav-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; background: var(--surface); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
     .tab {
-      border: 1px solid #334155; background: #101624; color: #e2e8f0;
-      padding: 8px 14px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 13px;
+      border: 0; background: transparent; color: var(--muted); padding: 8px 16px;
+      border-radius: 9px; font-weight: 800; font-size: 13.5px; cursor: pointer; transition: .18s;
     }
-    .tab.active { background: #dc2626; color: #fff; border-color: #f87171; }
-    .wrap { max-width: 1200px; margin: 14px auto 40px; padding: 0 14px; }
-    .meta-bar { font-size: 12px; color: #94a3b8; margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .tab.active { background: var(--red); color: #fff; box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35); }
+
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: thin; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--gold); color: #090b10; border-color: var(--gold); }
+
+    .meta {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      color: var(--muted); font-size: 12.5px; margin-bottom: 14px;
+    }
+
+    /* Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 14px; }
     .card {
-      background: #101624; border: 1px solid #233049; border-radius: 12px;
-      overflow: hidden; cursor: pointer; transition: transform .15s, border-color .15s;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; cursor: pointer; transition: transform .18s, border-color .18s, box-shadow .18s;
       display: flex; flex-direction: column;
     }
-    .card:hover { transform: translateY(-3px); border-color: #dc2626; }
-    .poster { position: relative; aspect-ratio: 2 / 3; background: #090d16; overflow: hidden; }
+    .card:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45); }
+    .poster { position: relative; aspect-ratio: 2 / 3; background: #080c14; overflow: hidden; }
     .card.channel .poster { aspect-ratio: 16 / 10; }
-    .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .badge {
-      position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: bold;
-      padding: 2px 7px; border-radius: 6px; background: #dc2626; color: #fff;
+    .poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+    .card:hover .poster img { transform: scale(1.04); }
+    .poster-fallback {
+      width: 100%; height: 100%; display: grid; place-items: center;
+      color: var(--gold); font-weight: 800; font-size: 18px; background: radial-gradient(circle at top, #271018, #080c14);
     }
-    .badge.soon { background: #eab308; color: #090b10; }
-    .info { padding: 9px 10px; }
-    .title { font-weight: bold; font-size: 13.5px; line-height: 1.35; margin-bottom: 4px; }
-    .sub { font-size: 11.5px; color: #94a3b8; }
-    .empty { text-align: center; padding: 40px 16px; color: #94a3b8; background: #101624; border-radius: 12px; border: 1px solid #233049; }
+    .badge {
+      position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: 800;
+      padding: 3px 8px; border-radius: 7px; background: var(--red); color: #fff;
+    }
+    .badge.soon { background: var(--gold); color: #090b10; }
+    .card-body { padding: 10px 11px; display: flex; flex-direction: column; gap: 4px; }
+    .card-title { font-weight: 800; font-size: 13.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-sub { font-size: 11.5px; color: var(--muted); }
 
-    /* المشغّل الصافي بدون كشف الروابط */
+    /* Skeleton */
+    .skeleton {
+      aspect-ratio: 2 / 3; border-radius: var(--radius);
+      background: linear-gradient(90deg, #101726 25%, #1a253d 50%, #101726 75%);
+      background-size: 200% 100%; animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 48px 18px;
+      background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted);
+    }
+
+    /* Player Modal */
     .modal {
-      position: fixed; inset: 0; z-index: 50; background: rgba(3, 5, 10, .96);
+      position: fixed; inset: 0; z-index: 60; background: rgba(2, 4, 9, 0.96);
       display: none; align-items: center; justify-content: center; padding: 12px;
     }
     .modal.open { display: flex; }
-    .studio {
-      width: 100%; max-width: 920px; background: #0d121f; border-radius: 18px;
-      overflow: hidden; border: 1.5px solid #dc2626; box-shadow: 0 24px 60px rgba(0,0,0,.75);
+    .player-shell {
+      width: 100%; max-width: 1020px; background: #0a0f1b; border: 1.5px solid var(--red);
+      border-radius: 18px; overflow: hidden; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
     }
-    .studio-top {
+    .player-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 16px; background: linear-gradient(90deg, #7f1d1d, #111827); color: #fff;
+      padding: 12px 16px; background: linear-gradient(90deg, var(--red-dark), #111827);
     }
-    .studio-title { font-size: 16px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-title { font-weight: 800; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .icon-btn {
-      background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 999px;
-      width: 34px; height: 34px; font-size: 15px; font-weight: bold; cursor: pointer; flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 999px; border: 0;
+      background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
     }
+
     .stage {
       position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden;
-      user-select: none; -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
-    .stage video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
-
-    /* وضع ملء الشاشة الأفقي الكامل */
+    .stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
     .stage:fullscreen, .stage:-webkit-full-screen {
-      width: 100vw !important; height: 100vh !important; max-width: none !important;
-      aspect-ratio: auto !important; border-radius: 0 !important;
-    }
-    .stage:fullscreen video, .stage:-webkit-full-screen video {
-      width: 100% !important; height: 100% !important; object-fit: contain !important;
+      width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0;
     }
 
-    .status-pill {
+    .live-pill {
       position: absolute; top: 12px; right: 12px; z-index: 4;
-      background: rgba(15, 23, 42, .72); color: #fff; border: 1px solid rgba(255,255,255,.2);
-      border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: bold;
-      display: flex; align-items: center; gap: 6px; transition: opacity .25s;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+      transition: opacity .25s;
     }
-    .buf-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
 
-    .center-controls {
-      position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center;
-      gap: 24px; background: rgba(0,0,0,.28); transition: opacity .25s;
+    .center-hud {
+      position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 24px;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.15)); transition: opacity .25s;
     }
-    .seek-btn {
-      width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,.78);
-      background: rgba(15,23,42,.68); color: #fff; font-weight: bold; font-size: 13px; cursor: pointer;
+    .c-btn {
+      width: 54px; height: 54px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.75);
+      background: rgba(15, 23, 42, 0.72); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer;
     }
-    .play-main-btn {
-      width: 66px; height: 66px; border-radius: 50%; border: 2px solid #fff;
-      background: rgba(220,38,38,.92); color: #fff; font-size: 24px; font-weight: bold; cursor: pointer;
+    .c-play {
+      width: 70px; height: 70px; border-radius: 50%; border: 2px solid #fff;
+      background: rgba(220, 38, 38, 0.94); color: #fff; font-size: 24px; font-weight: 800; cursor: pointer;
     }
-    .bottom-hud {
+
+    .hud-bottom {
       position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
-      padding: 10px 14px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.88));
+      padding: 12px 14px; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.92));
       display: flex; flex-direction: column; gap: 8px; transition: opacity .25s;
     }
-    .stage.hide-hud .center-controls,
-    .stage.hide-hud .bottom-hud,
-    .stage.hide-hud .status-pill {
-      opacity: 0; pointer-events: none;
+    .stage.hide-hud .live-pill,
+    .stage.hide-hud .center-hud,
+    .stage.hide-hud .hud-bottom { opacity: 0; pointer-events: none; }
+
+    .progress-wrap { position: relative; display: flex; align-items: center; gap: 10px; direction: ltr; font-size: 12px; }
+    .progress-track { position: relative; flex: 1; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+    .progress-buf { position: absolute; inset: 0 auto 0 0; width: 0%; background: rgba(255, 255, 255, 0.35); }
+    .progress-fill { position: absolute; inset: 0 auto 0 0; width: 0%; background: var(--red); }
+    .progress-wrap input[type="range"] {
+      position: absolute; left: 48px; right: 48px; width: calc(100% - 96px);
+      opacity: 0; cursor: pointer; height: 22px; margin: 0;
     }
-    .time-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #f1f5f9; direction: ltr; }
-    .time-row input[type="range"] { flex: 1; min-width: 0; accent-color: #ef4444; padding: 0; height: 5px; cursor: pointer; }
-    .hud-icons { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .hud-group { display: flex; align-items: center; gap: 8px; }
+
+    .hud-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .hud-group { display: flex; align-items: center; gap: 7px; }
     .hud-btn {
-      background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.18);
-      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: bold; cursor: pointer;
+      background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .q-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px;
-      background: #101624; border-top: 1px solid #1e293b; align-items: center;
+    .hud-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .vol-range { width: 76px; accent-color: var(--gold); cursor: pointer; }
+
+    .qualities {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 11px 14px;
+      background: var(--surface); border-top: 1px solid var(--border); align-items: center;
     }
     .q-btn {
-      background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-radius: 8px;
-      padding: 6px 12px; font-size: 12px; font-weight: bold; cursor: pointer;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .q-btn.active { background: #dc2626; color: #fff; border-color: #f87171; }
-    .err-note {
-      padding: 10px 14px; font-size: 13px; font-weight: bold;
-      color: #fecaca; background: #450a0a; text-align: center; display: none;
+    .q-btn.active { background: var(--red); border-color: #f87171; color: #fff; }
+
+    .err-banner {
+      display: none; padding: 11px 14px; background: #450a0a; color: #fecaca;
+      font-size: 13px; font-weight: 700; text-align: center;
     }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+      z-index: 80; background: #111827; color: #fff; border: 1px solid var(--gold);
+      padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: .22s;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <header>
-    <div class="head-wrap">
-      <div class="brand">TIGER TV <span>LIVE</span></div>
-      <div class="controls">
-        <input type="search" id="searchInput" placeholder="ابحث عن عرض أو قناة..." />
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">TIGER TV <span class="brand-badge">HLS PRO</span></div>
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="search" id="searchInput" placeholder="ابحث عن عرض مصارعة أو قناة..." autocomplete="off" />
+        </div>
         <select id="catSelect"><option value="الكل">كل الأقسام</option></select>
+        <button id="refreshBtn" class="btn btn-refresh" type="button">تحديث</button>
       </div>
     </div>
   </header>
 
-  <div class="tabs">
-    <button class="tab active" data-tab="wrestling">المصارعة</button>
-    <button class="tab" data-tab="channels">القنوات</button>
-  </div>
+  <main class="container">
+    <div class="nav-row">
+      <div class="tabs">
+        <button class="tab active" data-tab="wrestling" type="button">المصارعة</button>
+        <button class="tab" data-tab="channels" type="button">القنوات</button>
+      </div>
+    </div>
 
-  <main class="wrap">
-    <div class="meta-bar">
+    <div id="chips" class="chips"></div>
+
+    <div class="meta">
       <span id="countLabel">جاري التحميل...</span>
       <span id="updatedLabel"></span>
     </div>
-    <div id="grid" class="grid"></div>
+
+    <section id="grid" class="grid"></section>
   </main>
 
-  <div id="playerModal" class="modal">
-    <div class="studio">
-      <div class="studio-top">
-        <div id="playerTitle" class="studio-title">مشغّل الفيديو</div>
-        <button id="closeModal" class="icon-btn" title="إغلاق">✕</button>
+  <div id="playerModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+    <div class="player-shell">
+      <div class="player-head">
+        <div id="playerTitle" class="player-title">مشغّل الفيديو</div>
+        <button id="closeModal" class="icon-btn" type="button" title="إغلاق">✕</button>
       </div>
 
-      <div class="stage" id="stageContainer">
-        <video id="hlsVideo" playsinline autoplay></video>
+      <div id="stage" class="stage">
+        <video id="video" playsinline preload="metadata"></video>
 
-        <div class="status-pill">
-          <i class="buf-dot" id="bufDot"></i>
-          <span id="bufStatus">جاري التحميل...</span>
+        <div class="live-pill">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">جاري التحميل...</span>
         </div>
 
-        <div class="center-controls" id="centerHud">
-          <button id="back5Btn" class="seek-btn" type="button">5↺</button>
-          <button id="playPauseBtn" class="play-main-btn" type="button">❚❚</button>
-          <button id="fwd15Btn" class="seek-btn" type="button">15↻</button>
+        <div class="center-hud">
+          <button id="back5Btn" class="c-btn" type="button">5↺</button>
+          <button id="playBtn" class="c-play" type="button">▶</button>
+          <button id="fwd15Btn" class="c-btn" type="button">15↻</button>
         </div>
 
-        <div class="bottom-hud" id="bottomHud">
-          <div class="time-row">
+        <div class="hud-bottom">
+          <div class="progress-wrap">
             <span id="curTime">00:00</span>
-            <input type="range" id="seekBar" min="0" max="1000" value="0" />
+            <div class="progress-track">
+              <div id="bufBar" class="progress-buf"></div>
+              <div id="fillBar" class="progress-fill"></div>
+            </div>
+            <input id="seekRange" type="range" min="0" max="1000" value="0" />
             <span id="durTime">00:00</span>
           </div>
-          <div class="hud-icons">
+
+          <div class="hud-controls">
             <div class="hud-group">
-              <select id="speedSelect" class="hud-btn" style="background:#1e293b;">
+              <button id="muteBtn" class="hud-btn" type="button">🔊</button>
+              <input id="volRange" class="vol-range" type="range" min="0" max="1" step="0.05" value="1" />
+              <select id="speedSelect" class="hud-btn" style="background:#0f172a;">
                 <option value="0.75">0.75x</option>
                 <option value="1" selected>1x</option>
                 <option value="1.25">1.25x</option>
                 <option value="1.5">1.5x</option>
                 <option value="2">2x</option>
               </select>
-              <button id="pipBtn" class="hud-btn" type="button">PiP</button>
             </div>
             <div class="hud-group">
+              <button id="pipBtn" class="hud-btn" type="button">PiP</button>
               <button id="fsBtn" class="hud-btn" type="button">⛶ ملء الشاشة</button>
             </div>
           </div>
         </div>
       </div>
 
-      <div id="qBar" class="q-bar"></div>
-      <div id="errNote" class="err-note"></div>
+      <div id="qualities" class="qualities"></div>
+      <div id="errBanner" class="err-banner"></div>
     </div>
   </div>
 
-  <script>
-    (function () {
-      const DATA_URL = "https://raw.githubusercontent.com/alisonecena-ops/tigertv-watch/main/channels.json";
+  <div id="toast" class="toast"></div>
 
-      let state = { tab: "wrestling", search: "", cat: "الكل", wrestling: [], channels: [], updatedAt: "" };
-      let hlsInstance = null;
-      let hudTimer = null;
+  <script>
+    (() => {
+      const DATA_URL = "https://raw.githubusercontent.com/alisonecena-ops/tigertv-watch/main/channels.json";
+      const CACHE_KEY = "tigertv_hls_cache_v1";
+
+      const state = {
+        tab: "wrestling",
+        cat: "الكل",
+        search: "",
+        wrestling: [],
+        channels: [],
+        updatedAt: "",
+        qualities: [],
+        activeQ: 0
+      };
 
       const $ = id => document.getElementById(id);
-      const video = $("hlsVideo");
-      const stage = $("stageContainer");
+      const video = $("video");
+      const stage = $("stage");
 
-      function cleanSourceUrl(rawUrl) {
-        const u = String(rawUrl || "").trim();
+      let hls = null;
+      let hudTimer = null;
+      let fetchController = null;
+      let retryCount = 0;
+
+      const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function sanitizeUrl(raw) {
+        const u = String(raw || "").trim();
         if (!u || /vidfram/i.test(u)) return "";
+        if (!/^https?:\/\//i.test(u)) return "";
         return u;
       }
 
       function normalizeQualities(item) {
-        const rawList = Array.isArray(item.qualities) ? item.qualities : [];
-        const clean = rawList
-          .map(q => {
-            const url = cleanSourceUrl(q && q.url);
-            if (!url) return null;
-            return { label: q.label || "تلقائي", url };
-          })
-          .filter(Boolean);
+        const arr = Array.isArray(item.qualities) ? item.qualities : [];
+        const clean = arr
+          .map(q => ({ label: String(q?.label || "تلقائي"), url: sanitizeUrl(q?.url) }))
+          .filter(q => q.url);
         if (clean.length) return clean;
-        const fallback = cleanSourceUrl(item.url);
-        return fallback ? [{ label: "تلقائي", url: fallback }] : [];
+        const single = sanitizeUrl(item.url);
+        return single ? [{ label: "تلقائي", url: single }] : [];
       }
 
       function fmtTime(sec) {
-        if (!isFinite(sec) || sec < 0) return "00:00";
+        if (!Number.isFinite(sec) || sec < 0) return "00:00";
         const s = Math.floor(sec);
         const h = Math.floor(s / 3600);
         const m = Math.floor((s % 3600) / 60);
@@ -254,265 +371,345 @@
           : `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
       }
 
-      function showHudTemporarily() {
+      function setStatus(text, color) {
+        $("statusText").textContent = text;
+        $("statusDot").style.background = color;
+      }
+
+      function showHud(autoHide = true) {
         stage.classList.remove("hide-hud");
         clearTimeout(hudTimer);
-        if (!video.paused) {
-          hudTimer = setTimeout(() => stage.classList.add("hide-hud"), 3000);
+        if (autoHide && !video.paused) {
+          hudTimer = setTimeout(() => stage.classList.add("hide-hud"), 3200);
         }
       }
 
-      function destroyHls() {
-        if (hlsInstance) {
-          hlsInstance.destroy();
-          hlsInstance = null;
-        }
+      function destroyPlayer() {
+        retryCount = 0;
+        if (hls) { hls.destroy(); hls = null; }
+        video.pause();
         video.removeAttribute("src");
         video.load();
+        $("bufBar").style.width = "0%";
+        $("fillBar").style.width = "0%";
+        $("seekRange").value = "0";
       }
 
-      function playWithHls(sourceObj) {
-        const errNote = $("errNote");
-        errNote.style.display = "none";
-        errNote.textContent = "";
-        destroyHls();
+      function playSource(url) {
+        const err = $("errBanner");
+        err.style.display = "none";
+        err.textContent = "";
+        destroyPlayer();
 
-        const src = cleanSourceUrl(sourceObj && sourceObj.url);
-        if (!src) {
-          $("bufStatus").textContent = "غير متاح";
-          $("bufDot").style.background = "#ef4444";
-          errNote.textContent = "المصدر غير متاح حالياً للتشغيل.";
-          errNote.style.display = "block";
+        if (!url) {
+          setStatus("غير متاح", "#ef4444");
+          err.textContent = "لا يوجد مصدر صالح للتشغيل.";
+          err.style.display = "block";
           return;
         }
 
-        $("bufStatus").textContent = "جاري التخزين المؤقت...";
-        $("bufDot").style.background = "#eab308";
-        showHudTemporarily();
+        setStatus("جاري التخزين المؤقت...", "#eab308");
+        showHud(true);
 
-        if (/\.m3u8($|\?)/i.test(src) && window.Hls && window.Hls.isSupported()) {
-          hlsInstance = new window.Hls({
+        const isHls = /\.m3u8($|\?)/i.test(url);
+        if (isHls && window.Hls?.isSupported()) {
+          hls = new window.Hls({
             enableWorker: true,
-            lowLatencyMode: true
+            lowLatencyMode: true,
+            backBufferLength: 60
           });
-          hlsInstance.loadSource(src);
-          hlsInstance.attachMedia(video);
-          hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
-            video.play().catch(() => {});
+          hls.loadSource(url);
+          hls.attachMedia(video);
+
+          hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            video.play().catch(() => setStatus("اضغط للتشغيل", "#eab308"));
           });
-          hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
-            if (data && data.fatal) {
-              $("bufStatus").textContent = "تعذر التشغيل";
-              $("bufDot").style.background = "#ef4444";
-              errNote.textContent = "تعذر تشغيل هذا البث عبر مشغّل HLS.js.";
-              errNote.style.display = "block";
+
+          hls.on(window.Hls.Events.ERROR, (_, data) => {
+            if (!data?.fatal) return;
+            if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && retryCount < 2) {
+              retryCount++;
+              setStatus("إعادة الاتصال...", "#eab308");
+              hls.startLoad();
+              return;
             }
+            if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && retryCount < 2) {
+              retryCount++;
+              hls.recoverMediaError();
+              return;
+            }
+            setStatus("تعذر البث", "#ef4444");
+            err.textContent = "تعذر تشغيل هذا البث عبر HLS.js.";
+            err.style.display = "block";
           });
         } else {
-          video.src = src;
-          video.play().catch(() => {
-            $("bufStatus").textContent = "اضغط تشغيل";
-          });
+          video.src = url;
+          video.play().catch(() => setStatus("اضغط للتشغيل", "#eab308"));
         }
       }
 
-      function renderQualitiesBar(quals) {
-        const qBar = $("qBar");
-        if (!quals.length) {
-          qBar.style.display = "none";
-          qBar.innerHTML = "";
+      function renderQualities() {
+        const bar = $("qualities");
+        if (!state.qualities.length) {
+          bar.style.display = "none";
+          bar.innerHTML = "";
           return;
         }
-        qBar.style.display = "flex";
-        qBar.innerHTML = quals.map((q, i) =>
-          `<button class="q-btn ${i === 0 ? "active" : ""}" data-q="${i}" type="button">${q.label}</button>`
+        bar.style.display = "flex";
+        bar.innerHTML = state.qualities.map((q, i) =>
+          `<button class="q-btn ${i === state.activeQ ? "active" : ""}" data-q="${i}" type="button">${esc(q.label)}</button>`
         ).join("");
-        qBar.querySelectorAll(".q-btn").forEach(btn => {
+        bar.querySelectorAll(".q-btn").forEach(btn => {
           btn.addEventListener("click", () => {
-            qBar.querySelectorAll(".q-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            playWithHls(quals[Number(btn.dataset.q)]);
+            state.activeQ = Number(btn.dataset.q);
+            renderQualities();
+            playSource(state.qualities[state.activeQ].url);
           });
         });
       }
 
       function openPlayer(item) {
-        const quals = normalizeQualities(item);
+        state.qualities = normalizeQualities(item);
+        state.activeQ = 0;
         $("playerTitle").textContent = item.title || "مشغّل الفيديو";
-        renderQualitiesBar(quals);
+        renderQualities();
         $("playerModal").classList.add("open");
-        if (quals.length) playWithHls(quals[0]);
-        else playWithHls({ url: "" });
+        playSource(state.qualities[0]?.url || "");
       }
 
-      async function enterFullscreenLandscape() {
+      async function toggleFullscreenLandscape() {
         try {
-          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          if (!isFs) {
             if (stage.requestFullscreen) await stage.requestFullscreen();
             else if (stage.webkitRequestFullscreen) await stage.webkitRequestFullscreen();
             else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-            if (screen.orientation && screen.orientation.lock) {
-              await screen.orientation.lock("landscape").catch(() => {});
-            }
+            await screen.orientation?.lock?.("landscape").catch(() => {});
           } else {
             if (document.exitFullscreen) await document.exitFullscreen();
             else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
-            if (screen.orientation && screen.orientation.unlock) {
-              screen.orientation.unlock();
-            }
+            screen.orientation?.unlock?.();
           }
-        } catch (_) {}
+        } catch (_) {
+          toast("تعذر تغيير وضع الشاشة في هذا المتصفح");
+        }
       }
 
       function closePlayer() {
         clearTimeout(hudTimer);
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-        destroyHls();
+        screen.orientation?.unlock?.();
+        destroyPlayer();
         $("playerModal").classList.remove("open");
       }
 
-      video.addEventListener("waiting", () => {
-        $("bufStatus").textContent = "جاري التخزين المؤقت...";
-        $("bufDot").style.background = "#eab308";
-      });
-      video.addEventListener("playing", () => {
-        $("bufStatus").textContent = "يعمل الآن";
-        $("bufDot").style.background = "#22c55e";
-        $("playPauseBtn").textContent = "❚❚";
-        showHudTemporarily();
-      });
-      video.addEventListener("pause", () => {
-        $("playPauseBtn").textContent = "▶";
-        stage.classList.remove("hide-hud");
-        clearTimeout(hudTimer);
-      });
-      video.addEventListener("timeupdate", () => {
-        $("curTime").textContent = fmtTime(video.currentTime);
-        $("durTime").textContent = fmtTime(video.duration);
-        if (video.duration > 0) {
-          $("seekBar").value = String(Math.round((video.currentTime / video.duration) * 1000));
-        }
-      });
-
-      stage.addEventListener("click", (e) => {
-        if (e.target.closest("button, input, select")) return;
-        if (stage.classList.contains("hide-hud")) showHudTemporarily();
-        else stage.classList.add("hide-hud");
-      });
-
-      $("back5Btn").addEventListener("click", () => {
-        video.currentTime = Math.max(0, video.currentTime - 5);
-        showHudTemporarily();
-      });
-      $("fwd15Btn").addEventListener("click", () => {
-        video.currentTime = video.currentTime + 15;
-        showHudTemporarily();
-      });
-      $("playPauseBtn").addEventListener("click", () => {
-        if (video.paused) video.play().catch(() => {});
-        else video.pause();
-      });
-      $("seekBar").addEventListener("input", e => {
-        if (!video.duration) return;
-        video.currentTime = (Number(e.target.value) / 1000) * video.duration;
-        showHudTemporarily();
-      });
-      $("speedSelect").addEventListener("change", e => {
-        video.playbackRate = Number(e.target.value);
-        showHudTemporarily();
-      });
-      $("pipBtn").addEventListener("click", async () => {
-        if (document.pictureInPictureEnabled) {
-          try {
-            if (document.pictureInPictureElement) await document.exitPictureInPicture();
-            else await video.requestPictureInPicture();
-          } catch (_) {}
-        }
-      });
-      $("fsBtn").addEventListener("click", enterFullscreenLandscape);
-      document.addEventListener("fullscreenchange", () => {
-        const isFs = Boolean(document.fullscreenElement);
-        $("fsBtn").textContent = isFs ? "✕ تصغير" : "⛶ ملء الشاشة";
-      });
-
-      function populateCategories() {
-        const list = state.tab === "wrestling" ? state.wrestling : state.channels;
-        const cats = new Set(["الكل"]);
-        list.forEach(x => { const c = (x.cat || x.tag || "").trim(); if (c) cats.add(c); });
-        const sel = $("catSelect");
-        sel.innerHTML = [...cats].map(c => `<option value="${c}">${c}</option>`).join("");
-        state.cat = "الكل";
-        sel.value = "الكل";
+      function getCurrentList() {
+        return state.tab === "wrestling" ? state.wrestling : state.channels;
       }
 
       function getFilteredList() {
-        return (state.tab === "wrestling" ? state.wrestling : state.channels).filter(item => {
-          const cat = (item.cat || item.tag || "").trim();
+        const q = state.search.trim().toLowerCase();
+        return getCurrentList().filter(item => {
+          const cat = String(item.cat || item.tag || "").trim();
           const okCat = state.cat === "الكل" || cat === state.cat;
-          const q = state.search.trim().toLowerCase();
-          return okCat && (!q || `${item.title || ""} ${cat}`.toLowerCase().includes(q));
+          const okSearch = !q || `${item.title || ""} ${cat}`.toLowerCase().includes(q);
+          return okCat && okSearch;
         });
       }
 
-      function renderGrid() {
-        const list = getFilteredList();
-        $("countLabel").textContent = `عدد العناصر: ${list.length}`;
-        $("updatedLabel").textContent = state.updatedAt ? `آخر تحديث: ${state.updatedAt}` : "";
-        const grid = $("grid");
-        if (!list.length) {
-          grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">لا توجد عناصر متاحة حالياً</div>`;
-          return;
-        }
-        grid.innerHTML = list.map((item, idx) => {
-          const isChan = state.tab === "channels";
-          const cat = item.cat || item.tag || (isChan ? "بث مباشر" : "WWE");
-          const badge = item.soon ? `<div class="badge soon">قريباً</div>` : (isChan ? `<div class="badge">LIVE</div>` : "");
-          return `
-            <div class="card ${isChan ? "channel" : ""}" data-idx="${idx}">
-              <div class="poster">${item.image ? `<img src="${item.image}" alt="${item.title || ""}" loading="lazy" />` : ""}${badge}</div>
-              <div class="info"><div class="title">${item.title || "بدون عنوان"}</div><div class="sub">${cat}${item.showTime ? " • " + item.showTime : ""}</div></div>
-            </div>`;
-        }).join("");
-        grid.querySelectorAll(".card").forEach(card => {
-          card.addEventListener("click", () => {
-            const chosen = getFilteredList()[Number(card.dataset.idx)];
-            if (chosen) openPlayer(chosen);
+      function renderChipsAndSelect() {
+        const cats = ["الكل", ...new Set(getCurrentList().map(x => String(x.cat || x.tag || "").trim()).filter(Boolean))];
+        if (!cats.includes(state.cat)) state.cat = "الكل";
+
+        $("catSelect").innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+        $("catSelect").value = state.cat;
+
+        $("chips").innerHTML = cats.map(c =>
+          `<button class="chip ${c === state.cat ? "active" : ""}" data-cat="${esc(c)}" type="button">${esc(c)}</button>`
+        ).join("");
+
+        $("chips").querySelectorAll(".chip").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.cat = btn.dataset.cat;
+            renderChipsAndSelect();
+            renderGrid();
           });
         });
       }
 
-      async function loadData() {
+      function renderSkeletons() {
+        $("grid").innerHTML = Array.from({ length: 10 }, () => `<div class="skeleton"></div>`).join("");
+      }
+
+      function renderGrid() {
+        const list = getFilteredList();
+        const isChan = state.tab === "channels";
+        $("countLabel").textContent = `العناصر المتاحة: ${list.length}`;
+        $("updatedLabel").textContent = state.updatedAt ? `آخر تحديث: ${esc(state.updatedAt)}` : "";
+
+        if (!list.length) {
+          $("grid").innerHTML = `<div class="empty">لا توجد عناصر مطابقة للبحث أو القسم الحالي.</div>`;
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        list.forEach(item => {
+          const card = document.createElement("article");
+          card.className = `card ${isChan ? "channel" : ""}`;
+          const cat = item.cat || item.tag || (isChan ? "بث مباشر" : "WWE");
+          const badge = item.soon
+            ? `<span class="badge soon">قريباً</span>`
+            : (isChan ? `<span class="badge">LIVE</span>` : "");
+          const imgUrl = sanitizeUrl(item.image);
+
+          card.innerHTML = `
+            <div class="poster">
+              ${imgUrl
+                ? `<img src="${esc(imgUrl)}" alt="${esc(item.title || "")}" loading="lazy" onerror="this.remove()" />`
+                : `<div class="poster-fallback">${esc((item.title || "TIGER").slice(0, 8))}</div>`}
+              ${badge}
+            </div>
+            <div class="card-body">
+              <div class="card-title">${esc(item.title || "بدون عنوان")}</div>
+              <div class="card-sub">${esc(cat)}${item.showTime ? ` • ${esc(item.showTime)}` : ""}</div>
+            </div>
+          `;
+          card.addEventListener("click", () => openPlayer(item));
+          frag.appendChild(card);
+        });
+
+        $("grid").replaceChildren(frag);
+      }
+
+      async function loadData(manual = false) {
+        fetchController?.abort();
+        fetchController = new AbortController();
+        renderSkeletons();
+        setStatus("جاري التحديث...", "#eab308");
+
         try {
-          const res = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: "no-store" });
+          const res = await fetch(`${DATA_URL}?t=${Date.now()}`, {
+            cache: "no-store",
+            signal: fetchController.signal
+          });
+          if (!res.ok) throw new Error("HTTP");
           const json = await res.json();
           state.wrestling = Array.isArray(json.wrestling) ? json.wrestling : [];
           state.channels = Array.isArray(json.channels) ? json.channels : [];
           state.updatedAt = json.updated_at || "";
-          populateCategories();
+          localStorage.setItem(CACHE_KEY, JSON.stringify(json));
+          renderChipsAndSelect();
           renderGrid();
-        } catch (_) {
+          if (manual) toast("تم تحديث القائمة");
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+          const cached = localStorage.getItem(CACHE_KEY);
+          if (cached) {
+            try {
+              const json = JSON.parse(cached);
+              state.wrestling = Array.isArray(json.wrestling) ? json.wrestling : [];
+              state.channels = Array.isArray(json.channels) ? json.channels : [];
+              state.updatedAt = json.updated_at || "";
+              renderChipsAndSelect();
+              renderGrid();
+              toast("تم عرض النسخة المحفوظة لعدم توفر اتصال");
+              return;
+            } catch (_) {}
+          }
           $("countLabel").textContent = "تعذر تحميل البيانات";
-          $("grid").innerHTML = `<div class="empty" style="grid-column:1/-1;">خطأ أثناء جلب البيانات</div>`;
+          $("grid").innerHTML = `<div class="empty">تعذر جلب البيانات، تحقق من الاتصال ثم اضغط تحديث.</div>`;
         }
       }
 
-      document.querySelectorAll(".tab").forEach(t => {
-        t.addEventListener("click", () => {
-          document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
-          t.classList.add("active");
-          state.tab = t.dataset.tab;
-          populateCategories();
+      /* Video Events */
+      video.addEventListener("waiting", () => setStatus("تخزين مؤقت...", "#eab308"));
+      video.addEventListener("playing", () => {
+        setStatus("مباشر / يعمل", "#22c55e");
+        $("playBtn").textContent = "❚❚";
+        showHud(true);
+      });
+      video.addEventListener("pause", () => {
+        setStatus("متوقف مؤقتاً", "#94a3b8");
+        $("playBtn").textContent = "▶";
+        showHud(false);
+      });
+      video.addEventListener("timeupdate", () => {
+        const dur = video.duration || 0;
+        const cur = video.currentTime || 0;
+        $("curTime").textContent = fmtTime(cur);
+        $("durTime").textContent = fmtTime(dur);
+        const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+        $("fillBar").style.width = `${pct}%`;
+        $("seekRange").value = String(Math.round(pct * 10));
+        if (video.buffered.length) {
+          const end = video.buffered.end(video.buffered.length - 1);
+          $("bufBar").style.width = `${dur > 0 ? Math.min(100, (end / dur) * 100) : 0}%`;
+        }
+      });
+
+      /* Controls */
+      stage.addEventListener("click", e => {
+        if (e.target.closest("button, input, select")) return;
+        stage.classList.contains("hide-hud") ? showHud(true) : stage.classList.add("hide-hud");
+      });
+      $("playBtn").addEventListener("click", () => (video.paused ? video.play().catch(() => {}) : video.pause()));
+      $("back5Btn").addEventListener("click", () => { video.currentTime = Math.max(0, video.currentTime - 5); showHud(true); });
+      $("fwd15Btn").addEventListener("click", () => { video.currentTime = video.currentTime + 15; showHud(true); });
+      $("seekRange").addEventListener("input", e => {
+        if (!video.duration) return;
+        video.currentTime = (Number(e.target.value) / 1000) * video.duration;
+        showHud(true);
+      });
+      $("muteBtn").addEventListener("click", () => {
+        video.muted = !video.muted;
+        $("muteBtn").textContent = video.muted ? "🔇" : "🔊";
+      });
+      $("volRange").addEventListener("input", e => {
+        video.volume = Number(e.target.value);
+        video.muted = video.volume === 0;
+        $("muteBtn").textContent = video.muted ? "🔇" : "🔊";
+      });
+      $("speedSelect").addEventListener("change", e => { video.playbackRate = Number(e.target.value); showHud(true); });
+      $("pipBtn").addEventListener("click", async () => {
+        if (!document.pictureInPictureEnabled) return toast("PiP غير مدعوم");
+        try {
+          if (document.pictureInPictureElement) await document.exitPictureInPicture();
+          else await video.requestPictureInPicture();
+        } catch (_) {}
+      });
+      $("fsBtn").addEventListener("click", toggleFullscreenLandscape);
+      document.addEventListener("fullscreenchange", () => {
+        $("fsBtn").textContent = document.fullscreenElement ? "✕ تصغير" : "⛶ ملء الشاشة";
+      });
+
+      /* Keyboard Shortcuts */
+      document.addEventListener("keydown", e => {
+        if (!$("playerModal").classList.contains("open")) return;
+        if (e.key === "Escape") closePlayer();
+        else if (e.code === "Space") { e.preventDefault(); video.paused ? video.play().catch(() => {}) : video.pause(); }
+        else if (e.key === "ArrowLeft") video.currentTime = Math.max(0, video.currentTime - 5);
+        else if (e.key === "ArrowRight") video.currentTime = video.currentTime + 5;
+        else if (e.key.toLowerCase() === "f") toggleFullscreenLandscape();
+        else if (e.key.toLowerCase() === "m") { video.muted = !video.muted; $("muteBtn").textContent = video.muted ? "🔇" : "🔊"; }
+      });
+
+      /* Page Events */
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          state.tab = tab.dataset.tab;
+          renderChipsAndSelect();
           renderGrid();
         });
       });
-
       $("searchInput").addEventListener("input", e => { state.search = e.target.value; renderGrid(); });
-      $("catSelect").addEventListener("change", e => { state.cat = e.target.value; renderGrid(); });
+      $("catSelect").addEventListener("change", e => { state.cat = e.target.value; renderChipsAndSelect(); renderGrid(); });
+      $("refreshBtn").addEventListener("click", () => loadData(true));
       $("closeModal").addEventListener("click", closePlayer);
       $("playerModal").addEventListener("click", e => { if (e.target === $("playerModal")) closePlayer(); });
 
-      loadData();
+      loadData(false);
     })();
   </script>
 </body>
